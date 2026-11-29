@@ -39,7 +39,7 @@ on:
 
 jobs:
   gate:
-    uses: Majowka/.github/.github/workflows/maintainer-gate-reusable.yml@88fceecc455c85ad5fb07881046fcf27e0585b8d
+    uses: Majowka/.github/.github/workflows/maintainer-gate-reusable.yml@9abc784ddaacf0f1a77eb15088d3da563d5400e9
     with:
       runner: builder-org-fast
     secrets: inherit
