@@ -31,6 +31,17 @@ RUN mv /usr/local/lib/docker/cli-plugins/docker-buildx \
        /usr/local/lib/docker/cli-plugins/docker-buildx.real
 RUN printf '#!/bin/sh\nREAL=/usr/local/lib/docker/cli-plugins/docker-buildx.real\nCONFIG=/home/runner/.docker/buildx/buildkitd.toml\nif [ "$2" = "create" ] && [ -f "$CONFIG" ]; then\n    has_config=0\n    for arg in "$@"; do [ "$arg" = "--config" ] && has_config=1 && break; done\n    [ "$has_config" = "0" ] && exec "$REAL" "$@" --config "$CONFIG"\nfi\nexec "$REAL" "$@"\n' > /usr/local/lib/docker/cli-plugins/docker-buildx \
     && chmod +x /usr/local/lib/docker/cli-plugins/docker-buildx
+# Local GitHub Actions cache (gitops cache-pack, actions-cache-<zone>, github-actions-cache-server). A second copy of
+# Runner.Worker.dll in which the UTF-16 name ACTIONS_RESULTS_URL is changed to ACTIONS_RESULTS_ORL: the runner then
+# leaves our ACTIONS_RESULTS_URL alone. scripts/run-with-cache.sh swaps it in only when the local cache answers;
+# the stock binary stays otherwise. The build fails if a runner release changes the string.
+RUN cd /home/runner/bin \
+    && cp Runner.Worker.dll Runner.Worker.dll.local-cache \
+    && sed -i 's/\x41\x00\x43\x00\x54\x00\x49\x00\x4F\x00\x4E\x00\x53\x00\x5F\x00\x52\x00\x45\x00\x53\x00\x55\x00\x4C\x00\x54\x00\x53\x00\x5F\x00\x55\x00\x52\x00\x4C\x00/\x41\x00\x43\x00\x54\x00\x49\x00\x4F\x00\x4E\x00\x53\x00\x5F\x00\x52\x00\x45\x00\x53\x00\x55\x00\x4C\x00\x54\x00\x53\x00\x5F\x00\x4F\x00\x52\x00\x4C\x00/g' Runner.Worker.dll.local-cache \
+    && ! cmp -s Runner.Worker.dll Runner.Worker.dll.local-cache \
+    && chown runner:docker Runner.Worker.dll Runner.Worker.dll.local-cache
+COPY --chmod=0755 scripts/run-with-cache.sh /home/runner/run-with-cache.sh
+
 USER runner
 
-ENTRYPOINT ["/home/runner/run.sh"]
+ENTRYPOINT ["/home/runner/run-with-cache.sh"]
