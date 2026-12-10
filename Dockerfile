@@ -38,7 +38,7 @@ RUN printf '#!/bin/sh\nREAL=/usr/local/lib/docker/cli-plugins/docker-buildx.real
 RUN cd /home/runner/bin \
     && cp Runner.Worker.dll Runner.Worker.dll.local-cache \
     && sed -i 's/\x41\x00\x43\x00\x54\x00\x49\x00\x4F\x00\x4E\x00\x53\x00\x5F\x00\x52\x00\x45\x00\x53\x00\x55\x00\x4C\x00\x54\x00\x53\x00\x5F\x00\x55\x00\x52\x00\x4C\x00/\x41\x00\x43\x00\x54\x00\x49\x00\x4F\x00\x4E\x00\x53\x00\x5F\x00\x52\x00\x45\x00\x53\x00\x55\x00\x4C\x00\x54\x00\x53\x00\x5F\x00\x4F\x00\x52\x00\x4C\x00/g' Runner.Worker.dll.local-cache \
-    && ! cmp -s Runner.Worker.dll Runner.Worker.dll.local-cache \
+    && [ "$(sha256sum < Runner.Worker.dll)" != "$(sha256sum < Runner.Worker.dll.local-cache)" ] \
     && chown runner:docker Runner.Worker.dll Runner.Worker.dll.local-cache
 COPY --chmod=0755 scripts/run-with-cache.sh /home/runner/run-with-cache.sh
 
