@@ -1,6 +1,6 @@
 # Wersja runnera przypieta - aktualizuje ja Renovate (PR po kazdym release actions/runner).
 # GitHub odrzuca zbyt stare runnery (ARC: faza Outdated), wiec obraz musi nadazac za release'ami.
-FROM ghcr.io/actions/actions-runner:2.338.2
+FROM ghcr.io/actions/actions-runner:2.339.0
 
 # renovate: datasource=github-releases depName=docker/compose
 ARG DOCKER_COMPOSE_VERSION=v5.8.1
